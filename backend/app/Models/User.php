@@ -38,10 +38,13 @@ class User extends Authenticatable
     /**
      * All workspaces this user belongs to.
      */
-    public function workspaces(): BelongsToMany
-    {
-        return $this->belongsToMany(Workspace::class)
-            ->withPivot('role')
-            ->withTimestamps();
-    }
+   public function workspaces(): BelongsToMany
+{
+    return $this->belongsToMany(
+        Workspace::class,
+        'workspace_user'
+    )
+        ->withPivot('role')
+        ->withTimestamps();
+}
 }

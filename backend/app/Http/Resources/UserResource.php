@@ -13,6 +13,19 @@ class UserResource extends JsonResource
             'id' => $this->id,
             'name' => $this->name,
             'email' => $this->email,
+
+            'workspaces' => $this->whenLoaded(
+                'workspaces',
+                fn () => $this->workspaces->map(fn ($workspace) => [
+                    'id' => $workspace->id,
+                    'name' => $workspace->name,
+                    'slug' => $workspace->slug,
+                    'currency' => $workspace->currency,
+                    'timezone' => $workspace->timezone,
+                    'plan' => $workspace->plan,
+                    'role' => $workspace->pivot->role,
+                ])->values()
+            ),
         ];
     }
 }

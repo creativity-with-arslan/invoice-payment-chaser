@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\User;
 use App\Models\Workspace;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 
 class AuthService
@@ -41,5 +42,32 @@ class AuthService
                 'token' => $token,
             ];
         });
+    }
+
+    public function login(array $credentials): ?array
+    {
+        $user = User::where('email', $credentials['email'])
+            ->first();
+
+        if (! $user || ! Hash::check(
+            $credentials['password'],
+            $user->password
+        )) {
+            return null;
+        }
+
+        $token = $user->createToken(
+            'invoice-payment-chaser'
+        )->plainTextToken;
+
+        return [
+            'user' => $user,
+            'token' => $token,
+        ];
+    }
+
+    public function logout(User $user): void
+    {
+        $user->currentAccessToken()?->delete();
     }
 }

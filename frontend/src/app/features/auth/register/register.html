@@ -1,0 +1,124 @@
+
+<div class="auth-page">
+  <div class="auth-card">
+
+    <div class="auth-header">
+      <div class="brand">
+        <span class="brand-icon">IP</span>
+        <span>Invoice Chaser</span>
+      </div>
+
+      <h1>Create your account</h1>
+      <p>Get started with your invoice and payment management workspace.</p>
+    </div>
+
+    <form (ngSubmit)="register()" #registerForm="ngForm">
+
+      @if (errorMessage) {
+        <div class="error-message">
+          {{ errorMessage }}
+        </div>
+      }
+
+      <div class="form-group">
+        <label for="name">Full name</label>
+        <input
+          id="name"
+          type="text"
+          name="name"
+          [(ngModel)]="name"
+          placeholder="Enter your full name"
+          autocomplete="name"
+          required
+        />
+      </div>
+
+      <div class="form-group">
+        <label for="email">Email address</label>
+        <input
+          id="email"
+          type="email"
+          name="email"
+          [(ngModel)]="email"
+          placeholder="Enter your email"
+          autocomplete="email"
+          required
+        />
+      </div>
+
+      <div class="form-group">
+        <label for="workspace_name">Workspace name</label>
+        <input
+          id="workspace_name"
+          type="text"
+          name="workspace_name"
+          [(ngModel)]="workspace_name"
+          placeholder="Enter your business or workspace name"
+          required
+        />
+      </div>
+
+      <div class="form-group">
+        <label for="currency">Workspace currency</label>
+        <select
+          id="currency"
+          name="currency"
+          [(ngModel)]="currency"
+          required
+        >
+          <option value="PKR">PKR - Pakistani Rupee</option>
+          <option value="USD">USD - US Dollar</option>
+          <option value="GBP">GBP - British Pound</option>
+          <option value="EUR">EUR - Euro</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="password">Password</label>
+        <input
+          id="password"
+          type="password"
+          name="password"
+          [(ngModel)]="password"
+          placeholder="Create a password"
+          autocomplete="new-password"
+          required
+        />
+      </div>
+
+      <div class="form-group">
+        <label for="password_confirmation">Confirm password</label>
+        <input
+          id="password_confirmation"
+          type="password"
+          name="password_confirmation"
+          [(ngModel)]="password_confirmation"
+          placeholder="Confirm your password"
+          autocomplete="new-password"
+          required
+        />
+      </div>
+
+      <button
+        type="submit"
+        class="auth-button"
+        [disabled]="loading || !registerForm.valid"
+      >
+        @if (loading) {
+          Creating account...
+        } @else {
+          Create account
+        }
+      </button>
+
+    </form>
+
+    <div class="auth-footer">
+      <p>
+        Already have an account?
+        <a routerLink="/login">Sign in</a>
+      </p>
+    </div>
+
+  </div>
+</div>

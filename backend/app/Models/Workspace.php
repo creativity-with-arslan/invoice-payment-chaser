@@ -44,9 +44,12 @@ class Workspace extends Model
      * All users who belong to this workspace.
      */
     public function users(): BelongsToMany
-    {
-        return $this->belongsToMany(User::class)
-            ->withPivot('role')
-            ->withTimestamps();
-    }
+{
+    return $this->belongsToMany(
+        User::class,
+        'workspace_user'
+    )
+        ->withPivot('role')
+        ->withTimestamps();
+}
 }

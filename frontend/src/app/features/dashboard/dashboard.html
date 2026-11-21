@@ -1,0 +1,77 @@
+<div class="dashboard">
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-icon">IP</div>
+      <span>Invoice Chaser</span>
+    </div>
+
+    <button class="logout-button" (click)="logout()">
+      Sign out
+    </button>
+  </header>
+
+  <main class="content">
+    <div class="welcome">
+      <p class="eyebrow">YOUR DASHBOARD</p>
+      <h1>
+        Welcome, {{ authService.currentUser()?.name }}!
+      </h1>
+      <p>You are successfully authenticated.</p>
+    </div>
+
+    <section class="workspace-card">
+      <h2>Active workspace</h2>
+
+      @if (workspaceService.activeWorkspace(); as workspace) {
+        <div class="workspace-info">
+          <div class="workspace-avatar">
+            {{ workspace.name.charAt(0).toUpperCase() }}
+          </div>
+
+          <div>
+            <h3>{{ workspace.name }}</h3>
+            <p>
+              {{ workspace.role | titlecase }} ·
+              {{ workspace.currency }} ·
+              {{ workspace.plan }}
+            </p>
+          </div>
+        </div>
+      } @else {
+        <p>No workspace selected.</p>
+      }
+
+      @if (workspaceService.workspaces().length > 1) {
+        <div class="switcher">
+          <label for="workspace">Switch workspace</label>
+
+          <select
+            id="workspace"
+            [value]="workspaceService.activeWorkspace()?.id"
+            (change)="selectWorkspace(+$any($event.target).value)"
+          >
+            @for (workspace of workspaceService.workspaces(); track workspace.id) {
+              <option [value]="workspace.id">
+                {{ workspace.name }}
+              </option>
+            }
+          </select>
+        </div>
+      }
+    </section>
+
+    <section class="info-card">
+      <h2>Authentication foundation</h2>
+
+      <ul>
+        <li>Login API connected</li>
+        <li>Registration API connected</li>
+        <li>Authentication token saved</li>
+        <li>Current user loaded from Laravel</li>
+        <li>Workspace selection enabled</li>
+        <li>Protected dashboard route</li>
+        <li>HTTP interceptors configured</li>
+      </ul>
+    </section>
+  </main>
+</div>
