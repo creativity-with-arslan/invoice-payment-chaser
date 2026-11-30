@@ -1,9 +1,12 @@
 <div class="dashboard">
   <header class="topbar">
     <div class="brand">
-      <div class="brand-icon">IP</div>
-      <span>Invoice Chaser</span>
-    </div>
+  <img
+    src="/brand-logo.svg"
+    alt="Invoice & Payment Chaser"
+    class="brand-logo"
+  />
+</div>
 
     <button class="logout-button" (click)="logout()">
       Sign out
@@ -31,8 +34,8 @@
           <div>
             <h3>{{ workspace.name }}</h3>
             <p>
-              {{ workspace.role | titlecase }} ·
-              {{ workspace.currency }} ·
+              {{ workspace.role | titlecase }} ï¿½
+              {{ workspace.currency }} ï¿½
               {{ workspace.plan }}
             </p>
           </div>

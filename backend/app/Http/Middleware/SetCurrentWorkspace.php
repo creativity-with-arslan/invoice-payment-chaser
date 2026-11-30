@@ -2,18 +2,16 @@
 
 namespace App\Http\Middleware;
 
-use App\Models\Workspace;
 use App\Support\CurrentWorkspace;
 use Closure;
 use Illuminate\Http\Request;
+use Spatie\Permission\PermissionRegistrar;
 use Symfony\Component\HttpFoundation\Response;
 
 class SetCurrentWorkspace
 {
-    public function handle(
-        Request $request,
-        Closure $next
-    ): Response {
+    public function handle(Request $request, Closure $next): Response
+    {
         $workspaceId = $request->header('X-Workspace-Id');
 
         if (! $workspaceId || ! ctype_digit((string) $workspaceId)) {
@@ -30,7 +28,6 @@ class SetCurrentWorkspace
             ], 401);
         }
 
-        // Only allow workspaces that the authenticated user belongs to.
         $workspace = $user->workspaces()
             ->where('workspaces.id', (int) $workspaceId)
             ->first();
@@ -42,11 +39,27 @@ class SetCurrentWorkspace
         }
 
         $currentWorkspace = app(CurrentWorkspace::class);
+        $permissionRegistrar = app(PermissionRegistrar::class);
+
+        // Set the active workspace for application tenancy.
         $currentWorkspace->set($workspace);
+
+        // Set the active team for Spatie permissions.
+        $permissionRegistrar->setPermissionsTeamId($workspace->id);
+
+        // Clear cached role and permission relationships.
+        $user->unsetRelation('roles')->unsetRelation('permissions');
 
         try {
             return $next($request);
         } finally {
+            // Clear Spatie's workspace context.
+            $permissionRegistrar->setPermissionsTeamId(null);
+
+            // Clear cached relationships.
+            $user->unsetRelation('roles')->unsetRelation('permissions');
+
+            // Clear application workspace context.
             $currentWorkspace->clear();
         }
     }

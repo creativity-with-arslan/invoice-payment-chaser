@@ -1,0 +1,12 @@
+﻿<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 100" fill="none">
+  <rect x="5" y="5" width="90" height="90" rx="23" fill="#101D35"/>
+  <path d="M29 23H62L76 37V76H29V23Z" fill="#FFFFFF"/>
+  <path d="M62 23V38H76" fill="#DCE6F1"/>
+  <path d="M38 45H62M38 54H56" stroke="#101D35" stroke-width="4" stroke-linecap="round"/>
+  <circle cx="58" cy="67" r="14" fill="#36C98F" stroke="#FFFFFF" stroke-width="3"/>
+  <path d="M58 59V67L64 71" stroke="#101D35" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M18 72C11 58 17 42 29 34" stroke="#36C98F" stroke-width="4" stroke-linecap="round"/>
+  <path d="M20 28L30 33L25 43" stroke="#36C98F" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="112" y="43" font-family="Arial, Helvetica, sans-serif" font-size="27" font-weight="700" fill="#101D35">Invoice &amp; Payment</text>
+  <text x="112" y="73" font-family="Arial, Helvetica, sans-serif" font-size="27" font-weight="700" fill="#36A979">Chaser</text>
+</svg>

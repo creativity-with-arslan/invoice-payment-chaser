@@ -23,23 +23,16 @@
 
 .brand {
   display: flex;
+  justify-content: center;
   align-items: center;
-  gap: 12px;
   margin-bottom: 32px;
-  color: #172033;
-  font-size: 18px;
-  font-weight: 700;
 }
 
-.brand-icon {
-  display: grid;
-  place-items: center;
-  width: 42px;
-  height: 42px;
-  border-radius: 12px;
-  background: #4f46e5;
-  color: #ffffff;
-  font-size: 14px;
+.brand-logo {
+  display: block;
+  width: 100%;
+  max-width: 340px;
+  height: auto;
 }
 
 .heading {
