@@ -1,3 +1,4 @@
+
 import { Injectable, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, tap } from 'rxjs';
@@ -20,6 +21,7 @@ export class AuthService {
 
   readonly currentUser = signal<User | null>(null);
   readonly isAuthenticated = signal(false);
+  readonly permissions = signal<string[]>([]);
 
   constructor(private readonly http: HttpClient) {
     this.isAuthenticated.set(!!this.getToken());
@@ -37,6 +39,7 @@ export class AuthService {
   private clearAuth(): void {
     localStorage.removeItem(this.tokenKey);
     this.currentUser.set(null);
+    this.permissions.set([]);
     this.isAuthenticated.set(false);
   }
 
@@ -47,6 +50,7 @@ export class AuthService {
         tap((response) => {
           this.saveToken(response.token);
           this.currentUser.set(response.user);
+          this.permissions.set([]);
         }),
       );
   }
@@ -58,6 +62,7 @@ export class AuthService {
         tap((response) => {
           this.saveToken(response.token);
           this.currentUser.set(response.user);
+          this.permissions.set([]);
         }),
       );
   }
@@ -66,9 +71,14 @@ export class AuthService {
     return this.http.get<MeResponse>(`${API_BASE_URL}/me`).pipe(
       tap((response) => {
         this.currentUser.set(response.user);
+        this.permissions.set(response.permissions ?? []);
         this.isAuthenticated.set(true);
       }),
     );
+  }
+
+  hasPermission(permission: string): boolean {
+    return this.permissions().includes(permission);
   }
 
   logout(): Observable<ApiMessageResponse> {

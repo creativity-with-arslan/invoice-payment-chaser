@@ -119,7 +119,12 @@
     <div class="auth-footer">
       <p>
         Already have an account?
-        <a routerLink="/login">Sign in</a>
+        <a
+  routerLink="/login"
+  [queryParams]="invitationQueryParams"
+>
+  Sign in
+</a>
       </p>
     </div>
 

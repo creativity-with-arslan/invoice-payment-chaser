@@ -1,0 +1,28 @@
+﻿<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 180">
+  <defs>
+    <linearGradient id="green" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#7BEA35"/>
+      <stop offset="1" stop-color="#16A34A"/>
+    </linearGradient>
+  </defs>
+
+  <g transform="translate(8 8)">
+    <path d="M42 12h92l28 28v112H42z" fill="#10264A"/>
+    <path d="M134 12v30h28" fill="#29466F"/>
+    <path d="M58 25h72l18 18v90H58z" fill="#fff"/>
+    <path d="M130 25v20h18" fill="#DCE8F5"/>
+    <text x="73" y="83" font-family="Arial,sans-serif" font-size="48" font-weight="700" fill="#10264A">$</text>
+    <path d="M112 62h22M112 75h22" stroke="#65A7E8" stroke-width="5" stroke-linecap="round"/>
+    <circle cx="111" cy="112" r="31" fill="#fff" stroke="#10264A" stroke-width="8"/>
+    <path d="M111 94v19l14 8" fill="none" stroke="#10264A" stroke-width="6" stroke-linecap="round"/>
+    <path d="M20 104h25M13 118h30M24 132h24" stroke="url(#green)" stroke-width="8" stroke-linecap="round"/>
+    <path d="M28 151c54 18 126-9 145-68" fill="none" stroke="url(#green)" stroke-width="10" stroke-linecap="round"/>
+  </g>
+
+  <g font-family="Arial,Helvetica,sans-serif" font-weight="700">
+    <text x="205" y="67" font-size="43" fill="#10264A">Invoice &amp;</text>
+    <text x="205" y="112" font-size="43" fill="#10264A">Payment</text>
+    <text x="205" y="158" font-size="47" font-style="italic" fill="#16A34A">Chaser</text>
+  </g>
+  <path d="M424 145h36M414 157h27" stroke="#75D83C" stroke-width="4" stroke-linecap="round"/>
+</svg>

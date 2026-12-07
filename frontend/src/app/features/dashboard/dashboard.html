@@ -1,80 +1,403 @@
-<div class="dashboard">
-  <header class="topbar">
-    <div class="brand">
-  <img
-    src="/brand-logo.svg"
-    alt="Invoice & Payment Chaser"
-    class="brand-logo"
-  />
-</div>
 
-    <button class="logout-button" (click)="logout()">
-      Sign out
-    </button>
-  </header>
+<div class="flex min-h-screen overflow-x-hidden">
 
-  <main class="content">
-    <div class="welcome">
-      <p class="eyebrow">YOUR DASHBOARD</p>
-      <h1>
-        Welcome, {{ authService.currentUser()?.name }}!
-      </h1>
-      <p>You are successfully authenticated.</p>
+  <!-- Mobile backdrop -->
+  @if (isMobileMenuOpen) {
+    <button
+      type="button"
+      aria-label="Close navigation menu"
+      (click)="closeMobileMenu()"
+      class="fixed inset-0 z-20 bg-black/50 backdrop-blur-[2px] min-[701px]:hidden"
+    ></button>
+  }
+
+  <!-- Sidebar -->
+  <aside
+    [ngClass]="isMobileMenuOpen
+      ? 'max-[700px]:translate-x-0'
+      : 'max-[700px]:-translate-x-full'"
+    class="fixed inset-y-0 left-0 z-30 flex w-[260px] flex-col overflow-y-auto bg-[#111b2e] px-[19px] pt-[27px] pb-[18px] text-white shadow-xl transition-transform duration-300 ease-in-out max-[1000px]:w-[225px] max-[700px]:w-[280px] max-[700px]:max-w-[85vw] max-[700px]:px-4 max-[700px]:pt-5"
+  >
+
+    <!-- Logo and mobile close button -->
+    <div class="mb-[35px] flex min-h-[54px] items-center justify-between rounded-[11px] bg-white px-3 py-2.5 max-[700px]:mb-7">
+
+      <img
+        src="/brand-logo.svg"
+        alt="Invoice & Payment Chaser"
+        class="block h-auto w-full max-w-[205px]"
+      >
+
+      <button
+        type="button"
+        aria-label="Close navigation menu"
+        (click)="closeMobileMenu()"
+        class="ml-2 grid h-9 w-9 shrink-0 place-items-center rounded-lg text-xl text-[#344054] hover:bg-[#edf0f4] min-[701px]:hidden"
+      >
+        ×
+      </button>
     </div>
 
-    <section class="workspace-card">
-      <h2>Active workspace</h2>
+    <!-- Active workspace -->
+    @if (workspaceService.activeWorkspace(); as workspace) {
+      <div class="mb-[27px] border-b border-[#29364b] px-1 pb-[25px]">
 
-      @if (workspaceService.activeWorkspace(); as workspace) {
-        <div class="workspace-info">
-          <div class="workspace-avatar">
+        <span class="mb-[15px] block text-[10px] font-bold tracking-[1.3px] text-[#8492a8]">
+          ACTIVE WORKSPACE
+        </span>
+
+        <div class="flex items-center gap-3">
+          <div class="grid h-[42px] w-[42px] shrink-0 place-items-center rounded-[11px] bg-[#e8f3d9] text-lg font-bold text-[#4d7c0f]">
             {{ workspace.name.charAt(0).toUpperCase() }}
           </div>
 
-          <div>
-            <h3>{{ workspace.name }}</h3>
-            <p>
-              {{ workspace.role | titlecase }} �
-              {{ workspace.currency }} �
-              {{ workspace.plan }}
-            </p>
+          <div class="flex min-w-0 flex-col gap-[5px]">
+            <strong class="overflow-hidden text-ellipsis whitespace-nowrap text-xs text-[#f1f5f9]">
+              {{ workspace.name }}
+            </strong>
+            <span class="overflow-hidden text-ellipsis whitespace-nowrap text-[11px] text-[#94a3b8]">
+              {{ workspace.role | titlecase }}
+            </span>
           </div>
         </div>
-      } @else {
-        <p>No workspace selected.</p>
-      }
+      </div>
+    }
 
-      @if (workspaceService.workspaces().length > 1) {
-        <div class="switcher">
-          <label for="workspace">Switch workspace</label>
+    <!-- Navigation -->
+    <nav class="flex flex-col gap-[7px] pb-[20px]" aria-label="Main navigation">
 
-          <select
-            id="workspace"
-            [value]="workspaceService.activeWorkspace()?.id"
-            (change)="selectWorkspace(+$any($event.target).value)"
-          >
-            @for (workspace of workspaceService.workspaces(); track workspace.id) {
-              <option [value]="workspace.id">
-                {{ workspace.name }}
-              </option>
-            }
-          </select>
+      <span class="mb-[12px] block px-1 text-[10px] font-bold tracking-[1.3px] text-[#8492a8]">
+        MAIN MENU
+      </span>
+
+      <a
+        href="#overview"
+        (click)="closeMobileMenu()"
+        class="flex min-h-[46px] items-center gap-[13px] rounded-[9px] border-l-[3px] border-[#a3e635] bg-[#26364d] px-[13px] text-[13px] font-medium text-white transition-colors hover:bg-[#30425b]"
+      >
+        <span class="w-5 text-center text-lg">▦</span>
+        <span>Overview</span>
+      </a>
+
+      <a
+        href="#workspace"
+        (click)="closeMobileMenu()"
+        class="flex min-h-[46px] items-center gap-[13px] rounded-[9px] px-[13px] text-[13px] font-medium text-[#aab7c9] transition-colors hover:bg-[#202e43] hover:text-white"
+      >
+        <span class="w-5 text-center text-lg">◉</span>
+        <span>Workspace</span>
+      </a>
+
+      <span class="mb-2 mt-[23px] block px-1 text-[10px] font-bold tracking-[1.3px] text-[#8492a8]">
+        BUSINESS
+      </span>
+
+      <span aria-disabled="true" title="Clients module will be connected when it is built" class="flex min-h-[46px] cursor-default select-none items-center gap-[13px] rounded-[9px] px-[13px] text-[13px] font-medium text-[#aab7c9] opacity-70">
+        <span class="w-5 text-center text-lg">♙</span>
+        <span>Clients</span>
+      </span>
+
+      <span aria-disabled="true" title="Invoices module will be connected when it is built" class="flex min-h-[46px] cursor-default select-none items-center gap-[13px] rounded-[9px] px-[13px] text-[13px] font-medium text-[#aab7c9] opacity-70">
+        <span class="w-5 text-center text-lg">▤</span>
+        <span>Invoices</span>
+      </span>
+
+      <span aria-disabled="true" title="Payments module will be connected when it is built" class="flex min-h-[46px] cursor-default select-none items-center gap-[13px] rounded-[9px] px-[13px] text-[13px] font-medium text-[#aab7c9] opacity-70">
+        <span class="w-5 text-center text-lg">⇄</span>
+        <span>Payments</span>
+      </span>
+
+      <span aria-disabled="true" title="Reminders module will be connected when it is built" class="flex min-h-[46px] cursor-default select-none items-center gap-[13px] rounded-[9px] px-[13px] text-[13px] font-medium text-[#aab7c9] opacity-70">
+        <span class="w-5 text-center text-lg">◷</span>
+        <span>Reminders</span>
+      </span>
+
+      <span aria-disabled="true" title="Reports module will be connected when it is built" class="flex min-h-[46px] items-center gap-[13px] rounded-[9px] px-[13px] text-[13px] font-medium text-[#aab7c9] opacity-70">
+        <span class="w-5 text-center text-lg">▥</span>
+        <span>Reports</span>
+      </span>
+
+      <span class="mb-2 mt-[23px] block px-1 text-[10px] font-bold tracking-[1.3px] text-[#8492a8]">
+        MANAGEMENT
+      </span>
+
+      <a
+        *can="'members.manage'"
+        routerLink="/team"
+        (click)="closeMobileMenu()"
+        class="flex min-h-[46px] items-center gap-[13px] rounded-[9px] px-[13px] text-[13px] font-medium text-[#aab7c9] transition-colors hover:bg-[#202e43] hover:text-white"
+      >
+        <span class="w-5 text-center text-lg">♧</span>
+        <span>Team & Invitations</span>
+      </a>
+
+      <span aria-disabled="true" title="Workspace settings will be connected when it is built" class="flex min-h-[46px] items-center gap-[13px] rounded-[9px] px-[13px] text-[13px] font-medium text-[#aab7c9] opacity-70">
+        <span class="w-5 text-center text-lg">⚙</span>
+        <span>Workspace Settings</span>
+      </span>
+
+      <span aria-disabled="true" title="Billing will be connected when it is built" class="flex min-h-[46px] items-center gap-[13px] rounded-[9px] px-[13px] text-[13px] font-medium text-[#aab7c9] opacity-70">
+        <span class="w-5 text-center text-lg">$</span>
+        <span>Billing & Subscription</span>
+      </span>
+
+      <a
+        href="#account"
+        (click)="closeMobileMenu()"
+        class="flex min-h-[46px] items-center gap-[13px] rounded-[9px] px-[13px] text-[13px] font-medium text-[#aab7c9] transition-colors hover:bg-[#202e43] hover:text-white"
+      >
+        <span class="w-5 text-center text-lg">◎</span>
+        <span>My Account</span>
+      </a>
+    </nav>
+
+    <!-- Sidebar account -->
+    <div class="mt-auto border-t border-[#29364b] pt-[19px]">
+
+      <div class="mb-[17px] flex min-w-0 items-center gap-2.5">
+        <div class="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-[#e8f3d9] text-sm font-bold text-[#4d7c0f]">
+          {{ authService.currentUser()?.name?.charAt(0)?.toUpperCase() }}
         </div>
-      }
-    </section>
 
-    <section class="info-card">
-      <h2>Authentication foundation</h2>
+        <div class="flex min-w-0 flex-1 flex-col gap-[5px]">
+          <strong class="overflow-hidden text-ellipsis whitespace-nowrap text-[11px] text-[#f1f5f9]">
+            {{ authService.currentUser()?.name }}
+          </strong>
+          <span class="overflow-hidden text-ellipsis whitespace-nowrap text-[10px] text-[#94a3b8]">
+            {{ authService.currentUser()?.email }}
+          </span>
+        </div>
+      </div>
 
-      <ul>
-        <li>Login API connected</li>
-        <li>Registration API connected</li>
-        <li>Authentication token saved</li>
-        <li>Current user loaded from Laravel</li>
-        <li>Workspace selection enabled</li>
-        <li>Protected dashboard route</li>
-        <li>HTTP interceptors configured</li>
-      </ul>
-    </section>
+      <button
+        type="button"
+        (click)="logout()"
+        class="flex w-full cursor-pointer items-center justify-center gap-[9px] rounded-lg border border-[#354258] bg-transparent p-[11px] text-xs text-[#cbd5e1] transition-colors hover:border-[#ef7777] hover:bg-[#3a2731] hover:text-white"
+      >
+        <span>↪</span>
+        Sign out
+      </button>
+    </div>
+  </aside>
+
+  <!-- Main area -->
+  <main class="ml-[260px] min-h-screen w-[calc(100%-260px)] min-w-0 max-[1000px]:ml-[225px] max-[1000px]:w-[calc(100%-225px)] max-[700px]:ml-0 max-[700px]:w-full">
+
+    <!-- Top navigation -->
+    <header class="sticky top-0 z-10 flex min-h-[82px] items-center justify-between gap-4 border-b border-[#e8edf4] bg-white/[0.97] px-[42px] py-[15px] backdrop-blur max-[1000px]:px-[25px] max-[700px]:min-h-[70px] max-[700px]:px-4 max-[700px]:py-3">
+
+      <div class="flex min-w-0 items-center gap-3">
+
+        <!-- Mobile menu button -->
+        <button
+          type="button"
+          aria-label="Open navigation menu"
+          [attr.aria-expanded]="isMobileMenuOpen"
+          (click)="toggleMobileMenu()"
+          class="grid h-10 w-10 shrink-0 place-items-center rounded-lg border border-[#e5eaf0] bg-white text-xl text-[#344054] shadow-sm transition-colors hover:bg-[#f5f7fb] min-[701px]:hidden"
+        >
+          ☰
+        </button>
+
+        <div class="min-w-0">
+          <span class="text-[10px] font-bold tracking-[1.2px] text-[#8b97a8]">
+            YOUR WORKSPACE
+          </span>
+          <h2 class="mt-[5px] text-[19px] font-bold text-[#172338] max-[420px]:text-base">
+            Dashboard
+          </h2>
+        </div>
+      </div>
+
+      <div class="flex min-w-0 items-center gap-[25px] max-[1000px]:gap-4 max-[700px]:gap-2">
+
+        @if (workspaceService.workspaces().length > 1) {
+          <div class="flex min-w-0 flex-col gap-[5px]">
+            <label for="workspace-select" class="text-[10px] font-semibold text-[#8a95a6] max-[420px]:hidden">
+              Switch workspace
+            </label>
+
+            <select
+              id="workspace-select"
+              [value]="workspaceService.activeWorkspace()?.id ?? ''"
+              (change)="selectWorkspace(+$any($event.target).value)"
+              class="w-[190px] max-w-full cursor-pointer rounded-[7px] border border-[#dfe5ed] bg-white px-[11px] py-[9px] text-xs text-[#344054] outline-none focus:border-[#84b83b] focus:ring-[3px] focus:ring-[#84b83b]/[0.12] max-[1000px]:w-[155px] max-[700px]:w-[125px] max-[420px]:w-[105px]"
+            >
+              @for (workspace of workspaceService.workspaces(); track workspace.id) {
+                <option [value]="workspace.id">
+                  {{ workspace.name }}
+                </option>
+              }
+            </select>
+          </div>
+        } @else if (workspaceService.activeWorkspace(); as workspace) {
+          <div class="flex max-w-[150px] items-center gap-[9px] text-xs font-semibold text-[#475467] max-[420px]:max-w-[105px]">
+            <span class="h-2 w-2 shrink-0 rounded-full bg-[#84cc16]"></span>
+            <span class="overflow-hidden text-ellipsis whitespace-nowrap">
+              {{ workspace.name }}
+            </span>
+          </div>
+        }
+
+        <div class="flex shrink-0 items-center gap-2.5 border-l border-[#e8edf4] pl-5 max-[700px]:pl-3 max-[420px]:gap-0">
+          <div class="grid h-[38px] w-[38px] shrink-0 place-items-center rounded-full bg-[#eaf4dc] text-sm font-bold text-[#56831a]">
+            {{ authService.currentUser()?.name?.charAt(0)?.toUpperCase() }}
+          </div>
+
+          <div class="flex min-w-0 flex-col gap-1 max-[700px]:hidden">
+            <strong class="max-w-[130px] overflow-hidden text-ellipsis whitespace-nowrap text-xs text-[#273449]">
+              {{ authService.currentUser()?.name }}
+            </strong>
+            <span class="text-[10px] text-[#929dad]">Signed in</span>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Page content -->
+    <div id="overview" class="mx-auto w-full max-w-[1320px] px-[42px] py-[38px] max-[1000px]:px-[25px] max-[700px]:px-4 max-[700px]:py-6 max-[420px]:px-3">
+
+      <!-- Welcome -->
+      <section class="mb-[35px] flex items-center justify-between gap-[25px] rounded-[15px] border border-[#e7eddf] bg-[linear-gradient(115deg,#ffffff_0%,#f3f8eb_100%)] px-[35px] py-[33px] max-[1000px]:px-6 max-[700px]:mb-6 max-[700px]:flex-col max-[700px]:items-start max-[700px]:gap-5 max-[700px]:px-5 max-[700px]:py-6">
+
+        <div class="min-w-0">
+          <span class="text-[10px] font-bold tracking-[1.3px] text-[#6b982d]">
+            INVOICE & PAYMENT CHASER
+          </span>
+
+          <h1 class="my-[12px] break-words text-[clamp(23px,3vw,32px)] font-bold tracking-[-0.8px] text-[#172338] max-[700px]:text-[25px]">
+            Welcome back, {{ authService.currentUser()?.name }}!
+          </h1>
+
+          <p class="m-0 max-w-[540px] text-[13px] leading-[1.7] text-[#788597]">
+            Manage your workspace, invoices, payments and business
+            activities from one place.
+          </p>
+        </div>
+
+        @if (workspaceService.activeWorkspace(); as workspace) {
+          <div class="flex w-full min-w-0 flex-col gap-2 rounded-[11px] border border-[#e4ebd9] bg-white/75 px-5 py-[17px] min-[701px]:w-auto min-[701px]:min-w-[190px]">
+            <span class="text-[9px] font-bold tracking-[1px] text-[#91a17b]">
+              ACTIVE WORKSPACE
+            </span>
+            <strong class="break-words text-sm text-[#344b24]">
+              {{ workspace.name }}
+            </strong>
+            <small class="text-[11px] text-[#82916f]">
+              {{ workspace.role | titlecase }} account
+            </small>
+          </div>
+        }
+      </section>
+
+      <!-- Workspace information -->
+      <section id="workspace" class="mb-[31px] scroll-mt-[105px]">
+
+        <div class="mb-4">
+          <h2 class="mb-[6px] text-[17px] font-bold text-[#253148]">
+            Workspace overview
+          </h2>
+          <p class="m-0 text-xs leading-5 text-[#8994a4]">
+            Information about your currently selected workspace.
+          </p>
+        </div>
+
+        @if (workspaceService.activeWorkspace(); as workspace) {
+          <article class="rounded-[13px] border border-[#e7ebf1] bg-white p-[25px] shadow-[0_3px_12px_rgb(15_23_42_/_0.03)] max-[700px]:p-5 max-[420px]:p-4">
+
+            <div class="flex items-center gap-[15px] border-b border-[#edf0f4] pb-[23px] max-[420px]:flex-wrap">
+
+              <div class="grid h-[53px] w-[53px] shrink-0 place-items-center rounded-xl bg-[#edf5e2] text-[22px] font-bold text-[#5b8627]">
+                {{ workspace.name.charAt(0).toUpperCase() }}
+              </div>
+
+              <div class="min-w-0 flex-1">
+                <h3 class="mb-[6px] break-words text-base font-bold text-[#263349]">
+                  {{ workspace.name }}
+                </h3>
+                <span class="break-all text-[11px] text-[#929dad]">
+                  {{ workspace.slug }}
+                </span>
+              </div>
+
+              <span class="ml-auto flex shrink-0 items-center gap-[7px] rounded-full bg-[#eff8e7] px-[11px] py-[7px] text-[10px] font-bold text-[#5b842b]">
+                <span class="h-2 w-2 rounded-full bg-[#84cc16]"></span>
+                Active
+              </span>
+            </div>
+
+            <div class="grid grid-cols-4 gap-[18px] pt-[22px] max-[1000px]:grid-cols-2 max-[700px]:gap-x-3 max-[700px]:gap-y-5 max-[380px]:grid-cols-1">
+              <div class="flex min-w-0 flex-col gap-2">
+                <span class="text-[9px] font-bold tracking-[0.8px] text-[#96a0ae]">YOUR ROLE</span>
+                <strong class="break-words text-[13px] font-semibold text-[#344054]">{{ workspace.role | titlecase }}</strong>
+              </div>
+
+              <div class="flex min-w-0 flex-col gap-2">
+                <span class="text-[9px] font-bold tracking-[0.8px] text-[#96a0ae]">CURRENCY</span>
+                <strong class="break-words text-[13px] font-semibold text-[#344054]">{{ workspace.currency }}</strong>
+              </div>
+
+              <div class="flex min-w-0 flex-col gap-2">
+                <span class="text-[9px] font-bold tracking-[0.8px] text-[#96a0ae]">TIMEZONE</span>
+                <strong class="break-words text-[13px] font-semibold text-[#344054]">{{ workspace.timezone }}</strong>
+              </div>
+
+              <div class="flex min-w-0 flex-col gap-2">
+                <span class="text-[9px] font-bold tracking-[0.8px] text-[#96a0ae]">PLAN</span>
+                <strong class="break-words text-[13px] font-semibold text-[#344054]">{{ workspace.plan | titlecase }}</strong>
+              </div>
+            </div>
+          </article>
+        } @else {
+          <article class="rounded-xl border border-[#e7ebf1] bg-white p-[30px]">
+            <h3 class="mb-2 text-[15px] font-semibold">No workspace selected</h3>
+            <p class="m-0 text-xs text-[#8994a4]">
+              Your account currently has no active workspace.
+            </p>
+          </article>
+        }
+      </section>
+
+      <!-- Account information -->
+      <section id="account" class="mb-[31px] scroll-mt-[105px]">
+
+        <div class="mb-4">
+          <h2 class="mb-[6px] text-[17px] font-bold text-[#253148]">
+            My account
+          </h2>
+          <p class="m-0 text-xs text-[#8994a4]">
+            Your personal account information.
+          </p>
+        </div>
+
+        <article class="flex min-w-0 items-center gap-[15px] rounded-xl border border-[#e7ebf1] bg-white px-6 py-[21px] max-[700px]:px-5 max-[420px]:flex-wrap max-[420px]:p-[17px]">
+
+          <div class="grid h-[46px] w-[46px] shrink-0 place-items-center rounded-full bg-[#eaf4dc] text-[17px] font-bold text-[#56831a]">
+            {{ authService.currentUser()?.name?.charAt(0)?.toUpperCase() }}
+          </div>
+
+          <div class="min-w-0 flex-1">
+            <h3 class="mb-[6px] break-words text-sm font-semibold text-[#263349]">
+              {{ authService.currentUser()?.name }}
+            </h3>
+            <p class="m-0 break-all text-xs text-[#8994a4]">
+              {{ authService.currentUser()?.email }}
+            </p>
+          </div>
+
+          <div class="flex shrink-0 items-center gap-2 text-[11px] font-semibold text-[#648b36] max-[420px]:w-full max-[420px]:border-t max-[420px]:border-[#edf0f4] max-[420px]:pt-3">
+            <span class="h-2 w-2 rounded-full bg-[#84cc16]"></span>
+            Authenticated
+          </div>
+        </article>
+      </section>
+
+      <!-- Footer -->
+      <footer class="flex justify-between gap-[15px] border-t border-[#e7ebf1] pt-[21px] pb-[5px] text-[10px] text-[#9aa4b2] max-[420px]:flex-col">
+        <span>Invoice & Payment Chaser</span>
+        <span>Workspace management made simple.</span>
+      </footer>
+
+    </div>
   </main>
 </div>

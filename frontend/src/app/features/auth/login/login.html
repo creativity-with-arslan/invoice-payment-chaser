@@ -53,7 +53,12 @@
 
     <p class="footer-text">
       Don't have an account?
-      <a routerLink="/register">Create account</a>
+      <a
+  routerLink="/register"
+  [queryParams]="invitationQueryParams"
+>
+  Create account
+</a>
     </p>
   </div>
 </div>

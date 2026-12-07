@@ -1,6 +1,10 @@
 import { Component } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { Router, RouterLink } from '@angular/router';
+import {
+  ActivatedRoute,
+  Router,
+  RouterLink,
+} from '@angular/router';
 
 import { AuthService } from '../../../core/auth/auth.service';
 import { WorkspaceService } from '../../../core/workspace/workspace.service';
@@ -18,11 +22,25 @@ export class Login {
   loading = false;
   errorMessage = '';
 
+  private readonly invitationToken: string | null;
+
+  invitationQueryParams: Record<string, string> = {};
+
   constructor(
     private readonly authService: AuthService,
     private readonly workspaceService: WorkspaceService,
     private readonly router: Router,
-  ) {}
+    private readonly route: ActivatedRoute,
+  ) {
+    this.invitationToken =
+      this.route.snapshot.queryParamMap.get('invitationToken');
+
+    if (this.invitationToken) {
+      this.invitationQueryParams = {
+        invitationToken: this.invitationToken,
+      };
+    }
+  }
 
   submit(): void {
     if (this.loading) return;
@@ -39,9 +57,27 @@ export class Login {
           response.user.workspaces ?? [],
         );
 
-        this.loading = false;
-        this.router.navigate(['/dashboard']);
+        this.authService.loadCurrentUser().subscribe({
+          next: () => {
+            this.loading = false;
+
+            if (this.invitationToken) {
+              this.router.navigate(['/accept-invitation'], {
+                queryParams: { token: this.invitationToken },
+              });
+              return;
+            }
+
+            this.router.navigate(['/dashboard']);
+          },
+          error: () => {
+            this.loading = false;
+            this.errorMessage =
+              'Login succeeded, but workspace permissions could not be loaded. Please try again.';
+          },
+        });
       },
+
       error: (error) => {
         this.loading = false;
 

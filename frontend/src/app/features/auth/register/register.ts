@@ -1,7 +1,10 @@
-
 import { Component } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { Router, RouterLink } from '@angular/router';
+import {
+  ActivatedRoute,
+  Router,
+  RouterLink,
+} from '@angular/router';
 import { HttpErrorResponse } from '@angular/common/http';
 
 import { AuthService } from '../../../core/auth/auth.service';
@@ -13,7 +16,7 @@ import { RegisterRequest } from '../../../core/auth/auth.models';
   standalone: true,
   imports: [FormsModule, RouterLink],
   templateUrl: './register.html',
-  styleUrl: './register.scss'
+  styleUrl: './register.scss',
 })
 export class Register {
   name = '';
@@ -27,16 +30,28 @@ export class Register {
   loading = false;
   errorMessage = '';
 
+  private readonly invitationToken: string | null;
+
+  invitationQueryParams: Record<string, string> = {};
+
   constructor(
-    private authService: AuthService,
-    private workspaceService: WorkspaceService,
-    private router: Router
-  ) {}
+    private readonly authService: AuthService,
+    private readonly workspaceService: WorkspaceService,
+    private readonly router: Router,
+    private readonly route: ActivatedRoute,
+  ) {
+    this.invitationToken =
+      this.route.snapshot.queryParamMap.get('invitationToken');
+
+    if (this.invitationToken) {
+      this.invitationQueryParams = {
+        invitationToken: this.invitationToken,
+      };
+    }
+  }
 
   register(): void {
-    if (this.loading) {
-      return;
-    }
+    if (this.loading) return;
 
     this.errorMessage = '';
 
@@ -63,7 +78,7 @@ export class Register {
       password: this.password,
       password_confirmation: this.password_confirmation,
       workspace_name: this.workspace_name.trim(),
-      currency: this.currency
+      currency: this.currency,
     };
 
     this.loading = true;
@@ -71,11 +86,29 @@ export class Register {
     this.authService.register(payload).subscribe({
       next: (response) => {
         this.workspaceService.initializeWorkspaces(
-          response.user.workspaces
+          response.user.workspaces ?? [],
         );
 
-        this.loading = false;
-        this.router.navigate(['/dashboard']);
+        this.authService.loadCurrentUser().subscribe({
+          next: () => {
+            this.loading = false;
+
+            if (this.invitationToken) {
+              this.router.navigate(['/accept-invitation'], {
+                queryParams: { token: this.invitationToken },
+              });
+              return;
+            }
+
+            this.router.navigate(['/dashboard']);
+          },
+
+          error: () => {
+            this.loading = false;
+            this.errorMessage =
+              'Account created, but workspace permissions could not be loaded. Please try again.';
+          },
+        });
       },
 
       error: (error: HttpErrorResponse) => {
@@ -85,7 +118,7 @@ export class Register {
 
         if (validationErrors) {
           const firstError = Object.values(
-            validationErrors as Record<string, string[]>
+            validationErrors as Record<string, string[]>,
           ).flat()[0];
 
           this.errorMessage =
@@ -95,7 +128,7 @@ export class Register {
             error.error?.message ||
             'Registration failed. Please try again.';
         }
-      }
+      },
     });
   }
 }

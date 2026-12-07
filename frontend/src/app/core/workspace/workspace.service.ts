@@ -1,3 +1,4 @@
+
 import { Injectable, signal } from '@angular/core';
 
 import { Workspace } from '../auth/auth.models';
@@ -19,10 +20,10 @@ export class WorkspaceService {
       return;
     }
 
-    const savedWorkspaceId = localStorage.getItem(this.workspaceKey);
+    const savedWorkspaceId = this.getSavedWorkspaceId();
 
     const savedWorkspace = workspaces.find(
-      (workspace) => workspace.id === Number(savedWorkspaceId),
+      (workspace) => workspace.id === savedWorkspaceId,
     );
 
     const workspaceToSelect = savedWorkspace ?? workspaces[0];
@@ -34,10 +35,36 @@ export class WorkspaceService {
     this.activeWorkspace.set(workspace);
 
     if (workspace) {
-      localStorage.setItem(this.workspaceKey, String(workspace.id));
-    } else {
+      if (typeof localStorage !== 'undefined') {
+        localStorage.setItem(this.workspaceKey, String(workspace.id));
+      }
+    } else if (typeof localStorage !== 'undefined') {
       localStorage.removeItem(this.workspaceKey);
     }
+  }
+
+  getActiveWorkspaceId(): number | null {
+    const activeWorkspace = this.activeWorkspace();
+
+    if (activeWorkspace) {
+      return activeWorkspace.id;
+    }
+
+    return this.getSavedWorkspaceId();
+  }
+
+  private getSavedWorkspaceId(): number | null {
+    if (typeof localStorage === 'undefined') {
+      return null;
+    }
+
+    const savedId = localStorage.getItem(this.workspaceKey);
+
+    if (!savedId || !/^\d+$/.test(savedId)) {
+      return null;
+    }
+
+    return Number(savedId);
   }
 
   clearWorkspaces(): void {

@@ -1,0 +1,42 @@
+<div class="flex min-h-screen items-center justify-center bg-[#f5f7fb] px-4">
+  <div class="w-full max-w-md rounded-2xl bg-white p-8 text-center shadow-lg">
+
+    <img
+      src="/brand-logo.svg"
+      alt="Invoice & Payment Chaser"
+      class="mx-auto mb-8 h-12"
+    />
+
+    @if (loading) {
+      <div class="mb-4 flex justify-center">
+        <div
+          class="h-10 w-10 animate-spin rounded-full border-4 border-gray-200 border-t-blue-600"
+        ></div>
+      </div>
+
+      <h1 class="text-xl font-semibold text-gray-800">
+        Accepting your invitation
+      </h1>
+
+      <p class="mt-2 text-sm text-gray-500">
+        Please wait while we add you to the workspace.
+      </p>
+    } @else if (errorMessage) {
+      <h1 class="text-xl font-semibold text-gray-800">
+        Invitation could not be accepted
+      </h1>
+
+      <p class="mt-3 text-sm text-red-600">
+        {{ errorMessage }}
+      </p>
+
+      <a
+        routerLink="/dashboard"
+        class="mt-6 inline-block rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-medium text-white hover:bg-blue-700"
+      >
+        Go to dashboard
+      </a>
+    }
+
+  </div>
+</div>

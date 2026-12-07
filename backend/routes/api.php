@@ -1,6 +1,7 @@
 <?php
-use App\Http\Controllers\Api\V1\ClientController;
+
 use App\Http\Controllers\Api\V1\AuthController;
+use App\Http\Controllers\Api\V1\ClientController;
 use App\Http\Controllers\Api\V1\InvitationController;
 use App\Http\Controllers\Api\V1\WorkspaceController;
 use Illuminate\Support\Facades\Route;
@@ -23,9 +24,6 @@ Route::prefix('v1')->group(function () {
         Route::post('/auth/logout', [AuthController::class, 'logout'])
             ->name('auth.logout');
 
-        Route::get('/me', [AuthController::class, 'me'])
-            ->name('auth.me');
-
         Route::post('/workspaces', [WorkspaceController::class, 'store'])
             ->name('workspaces.store');
 
@@ -37,8 +35,22 @@ Route::prefix('v1')->group(function () {
             ->middleware('throttle:10,1')
             ->name('invitations.accept');
 
-                    Route::middleware('workspace')->group(function () {
-            Route::apiResource('clients', ClientController::class);
-        });
+        // Routes requiring an active workspace
+       // Routes requiring an active workspace
+Route::middleware('workspace')->group(function () {
+
+    Route::get('/me', [AuthController::class, 'me'])
+        ->name('auth.me');
+
+    Route::get('/invitations', [InvitationController::class, 'index'])
+        ->name('invitations.index');
+
+    Route::apiResource('clients', ClientController::class);
+
+    Route::delete('/workspaces/{workspace}', [WorkspaceController::class, 'destroy'])
+    ->name('workspaces.destroy');
+
+});
+
     });
 });

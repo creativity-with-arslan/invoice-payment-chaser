@@ -16,6 +16,56 @@ class InvitationController extends Controller
         private InvitationService $invitationService
     ) {}
 
+    /**
+     * List invitations for the active workspace.
+     */
+    public function index(Request $request): JsonResponse
+    {
+        $workspaceId = $request->header('X-Workspace-Id');
+
+        if (! $workspaceId || ! ctype_digit((string) $workspaceId)) {
+            return response()->json([
+                'message' => 'A valid X-Workspace-Id header is required.',
+            ], 422);
+        }
+
+        $workspace = $request->user()
+            ->workspaces()
+            ->where('workspaces.id', $workspaceId)
+            ->firstOrFail();
+
+        $invitations = $this->invitationService->listFor(
+            $request->user(),
+            $workspace
+        );
+
+        return response()->json([
+            'invitations' => $invitations->map(function ($invitation) {
+                $status = 'pending';
+
+                if ($invitation->accepted_at !== null) {
+                    $status = 'accepted';
+                } elseif ($invitation->expires_at->isPast()) {
+                    $status = 'expired';
+                }
+
+                return [
+                    'id' => $invitation->id,
+                    'email' => $invitation->email,
+                    'role' => $invitation->role,
+                    'status' => $status,
+                    'expires_at' => $invitation->expires_at,
+                    'accepted_at' => $invitation->accepted_at,
+                    'created_at' => $invitation->created_at,
+                    'inviter_name' => $invitation->inviter?->name,
+                ];
+            }),
+        ]);
+    }
+
+    /**
+     * Create and email a workspace invitation.
+     */
     public function store(StoreInvitationRequest $request): JsonResponse
     {
         $workspaceId = $request->header('X-Workspace-Id');
@@ -55,6 +105,9 @@ class InvitationController extends Controller
         ], 201);
     }
 
+    /**
+     * Accept an invitation using its original email token.
+     */
     public function accept(Request $request, string $token): JsonResponse
     {
         $invitation = $this->invitationService->accept(

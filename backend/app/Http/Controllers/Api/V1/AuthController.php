@@ -8,6 +8,7 @@ use App\Http\Requests\RegisterRequest;
 use App\Http\Resources\UserResource;
 use App\Http\Resources\WorkspaceResource;
 use App\Services\AuthService;
+use App\Support\CurrentWorkspace;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
@@ -15,7 +16,8 @@ use Illuminate\Validation\ValidationException;
 class AuthController extends Controller
 {
     public function __construct(
-        private AuthService $authService
+        private AuthService $authService,
+        private CurrentWorkspace $currentWorkspace
     ) {}
 
     public function register(RegisterRequest $request): JsonResponse
@@ -72,8 +74,27 @@ class AuthController extends Controller
     {
         $user = $request->user()->load('workspaces');
 
+        $workspace = $this->currentWorkspace->get();
+
+        $permissions = $user->getAllPermissions()
+            ->pluck('name')
+            ->unique()
+            ->values();
+
         return response()->json([
             'user' => new UserResource($user),
+
+            'active_workspace' => [
+                'id' => $workspace->id,
+                'name' => $workspace->name,
+                'slug' => $workspace->slug,
+                'currency' => $workspace->currency,
+                'timezone' => $workspace->timezone,
+                'plan' => $workspace->plan,
+                'role' => $workspace->pivot->role,
+            ],
+
+            'permissions' => $permissions,
         ]);
     }
 }

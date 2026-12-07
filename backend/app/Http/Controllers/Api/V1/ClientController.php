@@ -11,6 +11,7 @@ use App\Services\ClientService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Support\Facades\Gate;
 
 class ClientController extends Controller
 {
@@ -21,6 +22,8 @@ class ClientController extends Controller
 
     public function index(Request $request): AnonymousResourceCollection
     {
+        Gate::authorize('viewAny', Client::class);
+
         $clients = $this->clientService->list([
             'search' => $request->query('search'),
         ]);
@@ -30,6 +33,8 @@ class ClientController extends Controller
 
     public function store(StoreClientRequest $request): JsonResponse
     {
+        Gate::authorize('create', Client::class);
+
         $client = $this->clientService->create(
             $request->validated()
         );
@@ -43,6 +48,8 @@ class ClientController extends Controller
     {
         $record = Client::query()->findOrFail($client);
 
+        Gate::authorize('view', $record);
+
         return new ClientResource($record);
     }
 
@@ -51,6 +58,8 @@ class ClientController extends Controller
         string $client
     ): ClientResource {
         $record = Client::query()->findOrFail($client);
+
+        Gate::authorize('update', $record);
 
         $updatedClient = $this->clientService->update(
             $record,
@@ -63,6 +72,8 @@ class ClientController extends Controller
     public function destroy(string $client): JsonResponse
     {
         $record = Client::query()->findOrFail($client);
+
+        Gate::authorize('delete', $record);
 
         $this->clientService->delete($record);
 

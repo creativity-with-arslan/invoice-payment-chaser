@@ -1,3 +1,4 @@
+
 export interface Workspace {
   id: number;
   name: string;
@@ -25,6 +26,8 @@ export interface AuthResponse {
 
 export interface MeResponse {
   user: User;
+  active_workspace: Workspace;
+  permissions: string[];
 }
 
 export interface LoginRequest {

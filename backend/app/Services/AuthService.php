@@ -1,7 +1,7 @@
 <?php
 
 namespace App\Services;
-
+use App\Events\WorkspaceCreated;
 use App\Models\User;
 use App\Models\Workspace;
 use Illuminate\Support\Facades\DB;
@@ -31,7 +31,7 @@ class AuthService
             $workspace->users()->attach($user->id, [
                 'role' => 'owner',
             ]);
-
+WorkspaceCreated::dispatch($workspace);
             $token = $user->createToken(
                 'invoice-payment-chaser'
             )->plainTextToken;
