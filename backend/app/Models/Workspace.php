@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
-
+use Illuminate\Database\Eloquent\Relations\HasMany;
 class Workspace extends Model
 {
     use HasFactory;
@@ -51,5 +51,14 @@ class Workspace extends Model
     )
         ->withPivot('role')
         ->withTimestamps();
+}
+public function invoices(): HasMany
+{
+    return $this->hasMany(Invoice::class);
+}
+
+public function invoiceCounters(): HasMany
+{
+    return $this->hasMany(InvoiceCounter::class);
 }
 }

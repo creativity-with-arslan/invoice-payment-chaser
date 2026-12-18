@@ -1,0 +1,329 @@
+
+<div class="min-h-screen bg-slate-50 px-4 py-8 sm:px-6 lg:px-10">
+
+  <div class="mx-auto max-w-6xl">
+
+    <!-- Back Navigation -->
+    <a
+      routerLink="/clients"
+      class="mb-6 inline-flex items-center text-sm font-medium text-slate-500 hover:text-blue-600"
+    >
+      ← Back to Clients
+    </a>
+
+    <!-- Loading -->
+    @if (loading) {
+      <div class="rounded-xl border border-slate-200 bg-white px-6 py-16 text-center shadow-sm">
+        <p class="text-sm text-slate-500">
+          Loading client information...
+        </p>
+      </div>
+    }
+
+    <!-- Error -->
+    @if (errorMessage) {
+      <div class="mb-6 rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-700">
+        {{ errorMessage }}
+      </div>
+    }
+
+    <!-- Client Details -->
+    @if (!loading && client) {
+
+      <!-- Header -->
+      <div class="mb-8 flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+
+        <div>
+          <p class="text-sm font-medium text-blue-600">
+            Client Details
+          </p>
+
+          <h1 class="mt-2 text-3xl font-bold tracking-tight text-slate-900">
+            {{ client.name }}
+          </h1>
+
+          @if (client.company) {
+            <p class="mt-2 text-sm text-slate-500">
+              {{ client.company }}
+            </p>
+          }
+        </div>
+
+        <div class="flex flex-wrap gap-3">
+
+          <a
+            *can="'clients.manage'"
+            [routerLink]="['/clients', client.id, 'edit']"
+            class="inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white px-5 py-3 text-sm font-semibold text-slate-700 transition hover:bg-slate-50"
+          >
+            Edit Client
+          </a>
+
+          <button
+            *can="'clients.manage'"
+            type="button"
+            (click)="confirmDelete = true"
+            class="rounded-lg bg-red-600 px-5 py-3 text-sm font-semibold text-white transition hover:bg-red-700"
+          >
+            Delete Client
+          </button>
+
+        </div>
+
+      </div>
+
+      <!-- Delete Confirmation -->
+      @if (confirmDelete) {
+        <div class="mb-6 rounded-xl border border-red-200 bg-red-50 p-5">
+
+          <h2 class="font-semibold text-red-900">
+            Delete this client?
+          </h2>
+
+          <p class="mt-2 text-sm text-red-700">
+            This will move the client to the deleted records. You cannot use this client normally afterward.
+          </p>
+
+          <div class="mt-4 flex flex-wrap gap-3">
+
+            <button
+              type="button"
+              (click)="deleteClient()"
+              [disabled]="deleting"
+              class="rounded-lg bg-red-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-red-700 disabled:opacity-50"
+            >
+              {{ deleting ? 'Deleting...' : 'Yes, Delete Client' }}
+            </button>
+
+            <button
+              type="button"
+              (click)="confirmDelete = false"
+              [disabled]="deleting"
+              class="rounded-lg border border-slate-300 bg-white px-5 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50"
+            >
+              Cancel
+            </button>
+
+          </div>
+
+        </div>
+      }
+
+      <!-- Summary Cards -->
+      <div class="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-3">
+
+        <div class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+          <p class="text-sm font-medium text-slate-500">
+            Default Currency
+          </p>
+
+          <p class="mt-2 text-2xl font-bold text-slate-900">
+            {{ client.default_currency }}
+          </p>
+        </div>
+
+        <div class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+          <p class="text-sm font-medium text-slate-500">
+            Payment Terms
+          </p>
+
+          <p class="mt-2 text-2xl font-bold text-slate-900">
+            {{ client.default_payment_terms_days }} days
+          </p>
+        </div>
+
+        <div class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+          <p class="text-sm font-medium text-slate-500">
+            Payment Reminders
+          </p>
+
+          @if (client.reminders_enabled) {
+            <p class="mt-2 text-lg font-semibold text-green-700">
+              Enabled
+            </p>
+          } @else {
+            <p class="mt-2 text-lg font-semibold text-slate-500">
+              Disabled
+            </p>
+          }
+        </div>
+
+      </div>
+
+      <!-- Contact Information -->
+      <div class="mb-6 rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+
+        <h2 class="mb-5 text-lg font-bold text-slate-900">
+          Contact Information
+        </h2>
+
+        <div class="grid grid-cols-1 gap-6 sm:grid-cols-2">
+
+          <div>
+            <p class="text-xs font-semibold uppercase tracking-wide text-slate-400">
+              Email
+            </p>
+            <p class="mt-2 text-sm text-slate-700">
+              {{ client.email || 'Not provided' }}
+            </p>
+          </div>
+
+          <div>
+            <p class="text-xs font-semibold uppercase tracking-wide text-slate-400">
+              Phone
+            </p>
+            <p class="mt-2 text-sm text-slate-700">
+              {{ client.phone || 'Not provided' }}
+            </p>
+          </div>
+
+          <div class="sm:col-span-2">
+            <p class="text-xs font-semibold uppercase tracking-wide text-slate-400">
+              Additional Emails
+            </p>
+            <p class="mt-2 text-sm text-slate-700">
+              {{ client.extra_emails?.join(', ') || 'None' }}
+            </p>
+          </div>
+
+        </div>
+
+      </div>
+
+      <!-- Address -->
+      <div class="mb-6 rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+
+        <h2 class="mb-5 text-lg font-bold text-slate-900">
+          Address
+        </h2>
+
+        <div class="grid grid-cols-1 gap-6 sm:grid-cols-2">
+
+          <div>
+            <p class="text-xs font-semibold uppercase tracking-wide text-slate-400">
+              Address Line 1
+            </p>
+            <p class="mt-2 text-sm text-slate-700">
+              {{ client.address.line_1 || 'Not provided' }}
+            </p>
+          </div>
+
+          <div>
+            <p class="text-xs font-semibold uppercase tracking-wide text-slate-400">
+              Address Line 2
+            </p>
+            <p class="mt-2 text-sm text-slate-700">
+              {{ client.address.line_2 || 'Not provided' }}
+            </p>
+          </div>
+
+          <div>
+            <p class="text-xs font-semibold uppercase tracking-wide text-slate-400">
+              City
+            </p>
+            <p class="mt-2 text-sm text-slate-700">
+              {{ client.address.city || 'Not provided' }}
+            </p>
+          </div>
+
+          <div>
+            <p class="text-xs font-semibold uppercase tracking-wide text-slate-400">
+              State
+            </p>
+            <p class="mt-2 text-sm text-slate-700">
+              {{ client.address.state || 'Not provided' }}
+            </p>
+          </div>
+
+          <div>
+            <p class="text-xs font-semibold uppercase tracking-wide text-slate-400">
+              Postal Code
+            </p>
+            <p class="mt-2 text-sm text-slate-700">
+              {{ client.address.postal_code || 'Not provided' }}
+            </p>
+          </div>
+
+          <div>
+            <p class="text-xs font-semibold uppercase tracking-wide text-slate-400">
+              Country
+            </p>
+            <p class="mt-2 text-sm text-slate-700">
+              {{ client.address.country || 'Not provided' }}
+            </p>
+          </div>
+
+        </div>
+
+      </div>
+
+      <!-- Tax and Notes -->
+      <div class="mb-6 rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+
+        <h2 class="mb-5 text-lg font-bold text-slate-900">
+          Additional Information
+        </h2>
+
+        <div class="grid grid-cols-1 gap-6 sm:grid-cols-2">
+
+          <div>
+            <p class="text-xs font-semibold uppercase tracking-wide text-slate-400">
+              Tax ID
+            </p>
+            <p class="mt-2 text-sm text-slate-700">
+              {{ client.tax_id || 'Not provided' }}
+            </p>
+          </div>
+
+          <div>
+            <p class="text-xs font-semibold uppercase tracking-wide text-slate-400">
+              Created At
+            </p>
+            <p class="mt-2 text-sm text-slate-700">
+              {{ client.created_at | date:'mediumDate' }}
+            </p>
+          </div>
+
+          <div class="sm:col-span-2">
+            <p class="text-xs font-semibold uppercase tracking-wide text-slate-400">
+              Notes
+            </p>
+            <p class="mt-2 whitespace-pre-wrap text-sm text-slate-700">
+              {{ client.notes || 'No notes available.' }}
+            </p>
+          </div>
+
+        </div>
+
+      </div>
+
+      <!-- Invoice History -->
+      <div class="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+
+        <h2 class="text-lg font-bold text-slate-900">
+          Invoice History
+        </h2>
+
+        <div class="py-10 text-center">
+
+          <div class="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-slate-100 text-2xl">
+            📄
+          </div>
+
+          <h3 class="font-semibold text-slate-900">
+            No invoice history available
+          </h3>
+
+          <p class="mt-2 text-sm text-slate-500">
+            Client invoices and payment history will appear here when the invoice module is implemented.
+          </p>
+
+        </div>
+
+      </div>
+
+    }
+
+  </div>
+
+</div>

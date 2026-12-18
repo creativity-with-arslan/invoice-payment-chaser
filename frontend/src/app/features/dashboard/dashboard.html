@@ -90,17 +90,27 @@
 
       <span class="mb-2 mt-[23px] block px-1 text-[10px] font-bold tracking-[1.3px] text-[#8492a8]">
         BUSINESS
-      </span>
+</span>     
+<a
+  *can="'clients.view'"
+  routerLink="/clients"
+  (click)="closeMobileMenu()"
+  class="flex min-h-[46px] items-center gap-[13px] rounded-[9px] px-[13px] text-[13px] font-medium text-[#aab7c9] transition-colors hover:bg-[#202e43] hover:text-white"
+>
+  <span class="w-5 text-center text-lg">♙</span>
+  <span>Clients</span>
+</a>
 
-      <span aria-disabled="true" title="Clients module will be connected when it is built" class="flex min-h-[46px] cursor-default select-none items-center gap-[13px] rounded-[9px] px-[13px] text-[13px] font-medium text-[#aab7c9] opacity-70">
-        <span class="w-5 text-center text-lg">♙</span>
-        <span>Clients</span>
-      </span>
 
-      <span aria-disabled="true" title="Invoices module will be connected when it is built" class="flex min-h-[46px] cursor-default select-none items-center gap-[13px] rounded-[9px] px-[13px] text-[13px] font-medium text-[#aab7c9] opacity-70">
-        <span class="w-5 text-center text-lg">▤</span>
-        <span>Invoices</span>
-      </span>
+      <a
+  *can="'invoices.view'"
+  routerLink="/invoices"
+  (click)="closeMobileMenu()"
+  class="flex min-h-[46px] items-center gap-[13px] rounded-[9px] px-[13px] text-[13px] font-medium text-[#aab7c9] transition-colors hover:bg-[#202e43] hover:text-white"
+>
+  <span class="w-5 text-center text-lg">▤</span>
+  <span>Invoices</span>
+</a>
 
       <span aria-disabled="true" title="Payments module will be connected when it is built" class="flex min-h-[46px] cursor-default select-none items-center gap-[13px] rounded-[9px] px-[13px] text-[13px] font-medium text-[#aab7c9] opacity-70">
         <span class="w-5 text-center text-lg">⇄</span>

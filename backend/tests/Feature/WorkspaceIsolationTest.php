@@ -1,7 +1,7 @@
 <?php
 
 namespace Tests\Feature;
-
+use App\Services\WorkspaceRoleService;
 use App\Models\Client;
 use App\Models\User;
 use App\Models\Workspace;
@@ -43,7 +43,10 @@ class WorkspaceIsolationTest extends TestCase
         $user->workspaces()->attach($workspaceB->id, [
             'role' => 'owner',
         ]);
+$roleService = app(WorkspaceRoleService::class);
 
+$roleService->ensureFor($workspaceA);
+$roleService->ensureFor($workspaceB);
         // Create a client inside Workspace A.
         $currentWorkspace = app(CurrentWorkspace::class);
         $currentWorkspace->set($workspaceA);

@@ -1,0 +1,376 @@
+
+<div class="min-h-screen bg-slate-50 px-4 py-8 sm:px-6 lg:px-10">
+  <div class="mx-auto max-w-5xl">
+
+    <!-- Header -->
+    <div class="mb-8">
+      <a
+        routerLink="/clients"
+        class="mb-3 inline-flex text-sm font-medium text-slate-500 hover:text-blue-600"
+      >
+        ← Back to Clients
+      </a>
+
+      <h1 class="text-3xl font-bold tracking-tight text-slate-900">
+        {{ isEditMode ? 'Edit Client' : 'Add New Client' }}
+      </h1>
+
+      <p class="mt-2 text-sm text-slate-500">
+        {{ isEditMode
+          ? 'Update your client information.'
+          : 'Add a customer or company to your workspace.' }}
+      </p>
+    </div>
+
+    <!-- Loading -->
+    @if (loading) {
+      <div class="rounded-xl border border-slate-200 bg-white p-12 text-center">
+        <p class="text-sm text-slate-500">Loading client information...</p>
+      </div>
+    } @else {
+
+      <form
+        [formGroup]="form"
+        (ngSubmit)="saveClient()"
+        class="space-y-6"
+      >
+
+        <!-- Error -->
+        @if (errorMessage) {
+          <div class="rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-700">
+            {{ errorMessage }}
+          </div>
+        }
+
+        <!-- Basic Information -->
+        <section class="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+
+          <h2 class="mb-5 text-lg font-semibold text-slate-900">
+            Basic Information
+          </h2>
+
+          <div class="grid gap-5 sm:grid-cols-2">
+
+            <div>
+              <label for="name" class="mb-2 block text-sm font-medium text-slate-700">
+                Client Name *
+              </label>
+
+              <input
+                id="name"
+                type="text"
+                formControlName="name"
+                placeholder="Enter client name"
+                class="w-full rounded-lg border border-slate-300 px-4 py-3 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+              />
+
+              @if (form.controls.name.touched && form.controls.name.invalid) {
+                <p class="mt-1 text-xs text-red-600">
+                  Client name is required and must not exceed 255 characters.
+                </p>
+              }
+            </div>
+
+            <div>
+              <label for="company" class="mb-2 block text-sm font-medium text-slate-700">
+                Company
+              </label>
+
+              <input
+                id="company"
+                type="text"
+                formControlName="company"
+                placeholder="Company name"
+                class="w-full rounded-lg border border-slate-300 px-4 py-3 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+              />
+            </div>
+
+            <div>
+              <label for="email" class="mb-2 block text-sm font-medium text-slate-700">
+                Email Address
+              </label>
+
+              <input
+                id="email"
+                type="email"
+                formControlName="email"
+                placeholder="client@example.com"
+                class="w-full rounded-lg border border-slate-300 px-4 py-3 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+              />
+
+              @if (form.controls.email.touched && form.controls.email.invalid) {
+                <p class="mt-1 text-xs text-red-600">
+                  Enter a valid email address.
+                </p>
+              }
+            </div>
+
+            <div>
+              <label for="phone" class="mb-2 block text-sm font-medium text-slate-700">
+                Phone Number
+              </label>
+
+              <input
+                id="phone"
+                type="text"
+                formControlName="phone"
+                placeholder="Enter phone number"
+                class="w-full rounded-lg border border-slate-300 px-4 py-3 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+              />
+            </div>
+
+            <div class="sm:col-span-2">
+              <label for="extra_emails" class="mb-2 block text-sm font-medium text-slate-700">
+                Additional Email Addresses
+              </label>
+
+              <input
+                id="extra_emails"
+                type="text"
+                formControlName="extra_emails"
+                placeholder="accounts@example.com, finance@example.com"
+                class="w-full rounded-lg border border-slate-300 px-4 py-3 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+              />
+
+              <p class="mt-1 text-xs text-slate-500">
+                Separate multiple email addresses with commas.
+              </p>
+            </div>
+
+          </div>
+        </section>
+
+        <!-- Address -->
+        <section class="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+
+          <h2 class="mb-5 text-lg font-semibold text-slate-900">
+            Address Information
+          </h2>
+
+          <div class="grid gap-5 sm:grid-cols-2">
+
+            <div class="sm:col-span-2">
+              <label for="address_line_1" class="mb-2 block text-sm font-medium text-slate-700">
+                Address Line 1
+              </label>
+
+              <input
+                id="address_line_1"
+                type="text"
+                formControlName="address_line_1"
+                placeholder="Street address"
+                class="w-full rounded-lg border border-slate-300 px-4 py-3 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+              />
+            </div>
+
+            <div class="sm:col-span-2">
+              <label for="address_line_2" class="mb-2 block text-sm font-medium text-slate-700">
+                Address Line 2
+              </label>
+
+              <input
+                id="address_line_2"
+                type="text"
+                formControlName="address_line_2"
+                placeholder="Apartment, suite, etc."
+                class="w-full rounded-lg border border-slate-300 px-4 py-3 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+              />
+            </div>
+
+            <div>
+              <label for="city" class="mb-2 block text-sm font-medium text-slate-700">
+                City
+              </label>
+
+              <input
+                id="city"
+                type="text"
+                formControlName="city"
+                placeholder="City"
+                class="w-full rounded-lg border border-slate-300 px-4 py-3 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+              />
+            </div>
+
+            <div>
+              <label for="state" class="mb-2 block text-sm font-medium text-slate-700">
+                State / Province
+              </label>
+
+              <input
+                id="state"
+                type="text"
+                formControlName="state"
+                placeholder="State or province"
+                class="w-full rounded-lg border border-slate-300 px-4 py-3 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+              />
+            </div>
+
+            <div>
+              <label for="postal_code" class="mb-2 block text-sm font-medium text-slate-700">
+                Postal Code
+              </label>
+
+              <input
+                id="postal_code"
+                type="text"
+                formControlName="postal_code"
+                placeholder="Postal code"
+                class="w-full rounded-lg border border-slate-300 px-4 py-3 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+              />
+            </div>
+
+            <div>
+              <label for="country" class="mb-2 block text-sm font-medium text-slate-700">
+                Country
+              </label>
+
+              <input
+                id="country"
+                type="text"
+                formControlName="country"
+                placeholder="Country"
+                class="w-full rounded-lg border border-slate-300 px-4 py-3 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+              />
+            </div>
+
+          </div>
+        </section>
+
+        <!-- Payment Settings -->
+        <section class="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+
+          <h2 class="mb-5 text-lg font-semibold text-slate-900">
+            Payment Settings
+          </h2>
+
+          <div class="grid gap-5 sm:grid-cols-2">
+
+            <div>
+              <label for="default_currency" class="mb-2 block text-sm font-medium text-slate-700">
+                Default Currency
+              </label>
+
+              <input
+                id="default_currency"
+                type="text"
+                formControlName="default_currency"
+                maxlength="3"
+                placeholder="e.g. PKR, USD"
+                class="w-full rounded-lg border border-slate-300 px-4 py-3 text-sm uppercase outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+              />
+
+              <p class="mt-1 text-xs text-slate-500">
+                Use a three-letter currency code. Leave empty to use workspace currency.
+              </p>
+            </div>
+
+            <div>
+              <label for="default_payment_terms_days" class="mb-2 block text-sm font-medium text-slate-700">
+                Default Payment Terms (Days)
+              </label>
+
+              <input
+                id="default_payment_terms_days"
+                type="number"
+                min="0"
+                max="365"
+                formControlName="default_payment_terms_days"
+                class="w-full rounded-lg border border-slate-300 px-4 py-3 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+              />
+
+              @if (form.controls.default_payment_terms_days.touched && form.controls.default_payment_terms_days.invalid) {
+                <p class="mt-1 text-xs text-red-600">
+                  Payment terms must be between 0 and 365 days.
+                </p>
+              }
+            </div>
+
+            <div class="sm:col-span-2">
+              <label for="tax_id" class="mb-2 block text-sm font-medium text-slate-700">
+                Tax ID
+              </label>
+
+              <input
+                id="tax_id"
+                type="text"
+                formControlName="tax_id"
+                placeholder="Enter tax identification number"
+                class="w-full rounded-lg border border-slate-300 px-4 py-3 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+              />
+            </div>
+
+          </div>
+        </section>
+
+        <!-- Notes and Reminders -->
+        <section class="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+
+          <h2 class="mb-5 text-lg font-semibold text-slate-900">
+            Additional Settings
+          </h2>
+
+          <div class="space-y-5">
+
+            <div>
+              <label for="notes" class="mb-2 block text-sm font-medium text-slate-700">
+                Notes
+              </label>
+
+              <textarea
+                id="notes"
+                rows="4"
+                formControlName="notes"
+                placeholder="Additional information about this client..."
+                class="w-full rounded-lg border border-slate-300 px-4 py-3 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+              ></textarea>
+            </div>
+
+            <label class="flex items-start gap-3">
+              <input
+                type="checkbox"
+                formControlName="reminders_enabled"
+                class="mt-1 h-4 w-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500"
+              />
+
+              <span>
+                <span class="block text-sm font-medium text-slate-800">
+                  Enable payment reminders
+                </span>
+
+                <span class="mt-1 block text-xs text-slate-500">
+                  Allow payment reminders for this client.
+                </span>
+              </span>
+            </label>
+
+          </div>
+        </section>
+
+        <!-- Actions -->
+        <div class="flex flex-col-reverse justify-end gap-3 sm:flex-row">
+
+          <a
+            routerLink="/clients"
+            class="rounded-lg border border-slate-300 px-6 py-3 text-center text-sm font-semibold text-slate-700 hover:bg-slate-100"
+          >
+            Cancel
+          </a>
+
+          <button
+            type="submit"
+            [disabled]="saving || form.invalid"
+            class="rounded-lg bg-blue-600 px-6 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            {{ saving
+              ? 'Saving...'
+              : isEditMode
+                ? 'Update Client'
+                : 'Create Client' }}
+          </button>
+
+        </div>
+
+      </form>
+    }
+  </div>
+</div>

@@ -6,7 +6,7 @@ use App\Models\Concerns\BelongsToWorkspace;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
-
+use Illuminate\Database\Eloquent\Relations\HasMany;
 class Client extends Model
 {
     use HasFactory;
@@ -40,4 +40,8 @@ class Client extends Model
             'reminders_enabled' => 'boolean',
         ];
     }
+    public function invoices(): HasMany
+{
+    return $this->hasMany(Invoice::class);
+}
 }

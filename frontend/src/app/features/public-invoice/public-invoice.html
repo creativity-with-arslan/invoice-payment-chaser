@@ -1,0 +1,261 @@
+<div class="min-h-screen bg-slate-100 px-4 py-8 sm:px-6 lg:px-8">
+
+  <div class="mx-auto max-w-5xl">
+
+    <!-- Loading -->
+    @if (loading) {
+      <div class="rounded-2xl border border-slate-200 bg-white p-12 text-center shadow-sm">
+        <div class="mx-auto mb-4 h-10 w-10 animate-spin rounded-full border-4 border-slate-200 border-t-blue-600"></div>
+        <p class="text-sm text-slate-500">Loading your invoice...</p>
+      </div>
+    }
+
+    <!-- Error -->
+    @if (!loading && errorMessage) {
+      <div class="rounded-2xl border border-red-200 bg-white p-10 text-center shadow-sm">
+        <div class="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-red-50 text-2xl text-red-600">
+          !
+        </div>
+
+        <h1 class="text-xl font-bold text-slate-900">
+          Invoice unavailable
+        </h1>
+
+        <p class="mt-2 text-sm text-slate-500">
+          {{ errorMessage }}
+        </p>
+      </div>
+    }
+
+    <!-- Invoice -->
+    @if (!loading && invoice) {
+
+      <div class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+
+        <!-- Business Header -->
+        <div
+          class="border-b border-slate-200 px-6 py-8 sm:px-10"
+          [style.border-top]="'6px solid ' + (invoice.workspace.brand_color || '#2563eb')"
+        >
+
+          <div class="flex flex-col justify-between gap-6 sm:flex-row sm:items-center">
+
+            <div class="flex items-center gap-4">
+
+              @if (invoice.workspace.logo_url) {
+                <img
+                  [src]="invoice.workspace.logo_url"
+                  [alt]="invoice.workspace.name || 'Business logo'"
+                  class="h-14 w-14 rounded-lg object-contain"
+                />
+              }
+
+              <div>
+                <h1 class="text-xl font-bold text-slate-900">
+                  {{ invoice.workspace.name || 'Business' }}
+                </h1>
+
+                <p class="mt-1 text-sm text-slate-500">
+                  Invoice issued to {{ invoice.client.name || 'Customer' }}
+                </p>
+              </div>
+
+            </div>
+
+            <div class="sm:text-right">
+              <p class="text-sm font-semibold uppercase tracking-wider text-slate-400">
+                Invoice
+              </p>
+
+              <p class="mt-1 text-2xl font-bold text-slate-900">
+                {{ invoice.number }}
+              </p>
+
+              <span class="mt-2 inline-flex rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold capitalize text-blue-700">
+                {{ invoice.status.replace('_', ' ') }}
+              </span>
+            </div>
+
+          </div>
+
+        </div>
+
+        <div class="space-y-8 p-6 sm:p-10">
+
+          <!-- Invoice Dates -->
+          <div class="grid grid-cols-1 gap-6 sm:grid-cols-3">
+
+            <div>
+              <p class="text-xs font-semibold uppercase tracking-wide text-slate-400">
+                Bill To
+              </p>
+
+              <p class="mt-2 font-semibold text-slate-900">
+                {{ invoice.client.name || 'Customer' }}
+              </p>
+
+              @if (invoice.client.company) {
+                <p class="mt-1 text-sm text-slate-500">
+                  {{ invoice.client.company }}
+                </p>
+              }
+            </div>
+
+            <div>
+              <p class="text-xs font-semibold uppercase tracking-wide text-slate-400">
+                Issue Date
+              </p>
+
+              <p class="mt-2 font-medium text-slate-800">
+                {{ invoice.issue_date | date:'mediumDate' }}
+              </p>
+            </div>
+
+            <div>
+              <p class="text-xs font-semibold uppercase tracking-wide text-slate-400">
+                Due Date
+              </p>
+
+              <p class="mt-2 font-medium text-slate-800">
+                {{ invoice.due_date | date:'mediumDate' }}
+              </p>
+            </div>
+
+          </div>
+
+          <!-- Items -->
+          <div>
+            <h2 class="mb-4 text-lg font-bold text-slate-900">
+              Invoice Items
+            </h2>
+
+            <div class="overflow-x-auto rounded-xl border border-slate-200">
+
+              <table class="w-full min-w-[600px] text-left text-sm">
+
+                <thead class="bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
+                  <tr>
+                    <th class="px-5 py-4">Description</th>
+                    <th class="px-5 py-4 text-right">Quantity</th>
+                    <th class="px-5 py-4 text-right">Unit Price</th>
+                    <th class="px-5 py-4 text-right">Tax</th>
+                    <th class="px-5 py-4 text-right">Amount</th>
+                  </tr>
+                </thead>
+
+                <tbody class="divide-y divide-slate-100">
+
+                  @for (item of invoice.items; track $index) {
+                    <tr>
+                      <td class="px-5 py-4 font-medium text-slate-800">
+                        {{ item.description }}
+                      </td>
+
+                      <td class="px-5 py-4 text-right text-slate-600">
+                        {{ item.quantity }}
+                      </td>
+
+                      <td class="px-5 py-4 text-right text-slate-600">
+                        {{ formatMoney(item.unit_price) | currency:invoice.currency:'symbol':'1.2-2' }}
+                      </td>
+
+                      <td class="px-5 py-4 text-right text-slate-600">
+                        {{ item.tax_rate }}%
+                      </td>
+
+                      <td class="px-5 py-4 text-right font-semibold text-slate-800">
+                        {{ formatMoney(item.line_total) | currency:invoice.currency:'symbol':'1.2-2' }}
+                      </td>
+                    </tr>
+                  }
+
+                  @if (invoice.items.length === 0) {
+                    <tr>
+                      <td colspan="5" class="px-5 py-8 text-center text-slate-500">
+                        No invoice items available.
+                      </td>
+                    </tr>
+                  }
+
+                </tbody>
+
+              </table>
+
+            </div>
+          </div>
+
+          <!-- Totals -->
+          <div class="flex justify-end">
+
+            <div class="w-full max-w-sm space-y-4">
+
+              <div class="flex justify-between text-sm">
+                <span class="text-slate-500">Subtotal</span>
+                <span class="font-medium text-slate-800">
+                  {{ formatMoney(invoice.subtotal) | currency:invoice.currency:'symbol':'1.2-2' }}
+                </span>
+              </div>
+
+              <div class="flex justify-between text-sm">
+                <span class="text-slate-500">Tax</span>
+                <span class="font-medium text-slate-800">
+                  {{ formatMoney(invoice.tax_total) | currency:invoice.currency:'symbol':'1.2-2' }}
+                </span>
+              </div>
+
+              <div class="flex justify-between text-sm">
+                <span class="text-slate-500">Discount</span>
+                <span class="font-medium text-slate-800">
+                  {{ formatMoney(invoice.discount_total) | currency:invoice.currency:'symbol':'1.2-2' }}
+                </span>
+              </div>
+
+              <div class="border-t border-slate-200 pt-4">
+                <div class="flex justify-between">
+                  <span class="font-bold text-slate-900">Total</span>
+                  <span class="text-lg font-bold text-slate-900">
+                    {{ formatMoney(invoice.total) | currency:invoice.currency:'symbol':'1.2-2' }}
+                  </span>
+                </div>
+              </div>
+
+              <div class="flex justify-between text-sm">
+                <span class="text-slate-500">Amount Paid</span>
+                <span class="font-medium text-green-700">
+                  {{ formatMoney(invoice.amount_paid) | currency:invoice.currency:'symbol':'1.2-2' }}
+                </span>
+              </div>
+
+              <div class="rounded-xl bg-slate-50 p-4">
+                <div class="flex justify-between">
+                  <span class="font-semibold text-slate-700">Balance Due</span>
+                  <span class="text-xl font-bold text-blue-700">
+                    {{ formatMoney(invoice.balance_due) | currency:invoice.currency:'symbol':'1.2-2' }}
+                  </span>
+                </div>
+              </div>
+
+            </div>
+
+          </div>
+
+          <!-- Footer -->
+          <div class="border-t border-slate-200 pt-6 text-center">
+            <p class="text-sm font-medium text-slate-700">
+              Thank you for your business.
+            </p>
+
+            <p class="mt-1 text-xs text-slate-400">
+              This invoice was shared securely by {{ invoice.workspace.name || 'the business' }}.
+            </p>
+          </div>
+
+        </div>
+
+      </div>
+
+    }
+
+  </div>
+
+</div>
